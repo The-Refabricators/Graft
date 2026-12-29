@@ -25,6 +25,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 
 /** The content that NeoForge itself registers, as far as it is needed here. */
 public final class NeoForgeMod {
@@ -95,17 +96,39 @@ public final class NeoForgeMod {
     public static synchronized void enableMilkFluid() {
         if (milkRegistered) return;
         milkRegistered = true;
-        Registry.register(BuiltInRegistries.SOUND_EVENT, BUCKET_EMPTY_MILK.getId(), SoundEvent.createVariableRangeEvent(BUCKET_EMPTY_MILK.getId()));
-        Registry.register(BuiltInRegistries.SOUND_EVENT, BUCKET_FILL_MILK.getId(), SoundEvent.createVariableRangeEvent(BUCKET_FILL_MILK.getId()));
-        register(MILK_TYPE, FluidType.Properties.create()
-                .density(1024)
-                .viscosity(1024)
-                .sound(SoundActions.BUCKET_FILL, BUCKET_FILL_MILK.value())
-                .sound(SoundActions.BUCKET_EMPTY, BUCKET_EMPTY_MILK.value()));
+        registerMilkSound(BUCKET_EMPTY_MILK.getId());
+        registerMilkSound(BUCKET_FILL_MILK.getId());
+        if (!MILK_TYPE.isBound()) {
+            register(MILK_TYPE, FluidType.Properties.create()
+                    .density(1024)
+                    .viscosity(1024)
+                    .sound(SoundActions.BUCKET_FILL, BUCKET_FILL_MILK.value())
+                    .sound(SoundActions.BUCKET_EMPTY, BUCKET_EMPTY_MILK.value()));
+        }
+
+        // Create (and other mods) may already provide milk fluids. Registering the same ids again
+        // leaves duplicate entries in the registry, which breaks Fabric's registry sync on join.
+        Fluid existingMilk = BuiltInRegistries.FLUID.get(MILK.getId());
+        Fluid existingFlowing = BuiltInRegistries.FLUID.get(FLOWING_MILK.getId());
+        boolean hasMilk = existingMilk != null && existingMilk != Fluids.EMPTY;
+        boolean hasFlowing = existingFlowing != null && existingFlowing != Fluids.EMPTY;
         BaseFlowingFluid.Properties properties = new BaseFlowingFluid.Properties(MILK_TYPE::value, MILK::value, FLOWING_MILK::value).bucket(() -> Items.MILK_BUCKET);
-        Registry.register(BuiltInRegistries.FLUID, MILK.getId(), new BaseFlowingFluid.Source(properties));
-        Registry.register(BuiltInRegistries.FLUID, FLOWING_MILK.getId(), new BaseFlowingFluid.Flowing(properties));
-        FluidStorage.combinedItemApiProvider(Items.MILK_BUCKET).register(context -> new FullItemFluidStorage(context, Items.BUCKET, FluidVariant.of(MILK.value()), FluidConstants.BUCKET));
+
+        if (!hasMilk) {
+            if (!hasFlowing) {
+                Registry.register(BuiltInRegistries.FLUID, FLOWING_MILK.getId(), new BaseFlowingFluid.Flowing(properties));
+            }
+            Registry.register(BuiltInRegistries.FLUID, MILK.getId(), new BaseFlowingFluid.Source(properties));
+            FluidStorage.combinedItemApiProvider(Items.MILK_BUCKET).register(context -> new FullItemFluidStorage(context, Items.BUCKET, FluidVariant.of(MILK.value()), FluidConstants.BUCKET));
+        } else if (!hasFlowing) {
+            Registry.register(BuiltInRegistries.FLUID, FLOWING_MILK.getId(), new BaseFlowingFluid.Flowing(properties));
+        }
+    }
+
+    private static void registerMilkSound(ResourceLocation id) {
+        if (BuiltInRegistries.SOUND_EVENT.get(id) == null) {
+            Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+        }
     }
 
     // Recipes name these types, so they keep the ids they have on NeoForge.

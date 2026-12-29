@@ -22,6 +22,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
@@ -181,6 +182,9 @@ public class FluidType {
     }
 
     public ItemStack getBucket(FluidStack stack) {
+        if (NeoForgeMod.MILK_TYPE.isBound() && this == NeoForgeMod.MILK_TYPE.value()) {
+            return new ItemStack(Items.MILK_BUCKET);
+        }
         return new ItemStack(stack.getFluid().getBucket());
     }
 

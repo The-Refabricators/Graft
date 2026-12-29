@@ -21,6 +21,13 @@ public final class FluidTypes {
         if (fluid == Fluids.EMPTY) return NeoForgeMod.EMPTY_TYPE.value();
         if (fluid == Fluids.WATER || fluid == Fluids.FLOWING_WATER) return NeoForgeMod.WATER_TYPE.value();
         if (fluid == Fluids.LAVA || fluid == Fluids.FLOWING_LAVA) return NeoForgeMod.LAVA_TYPE.value();
+        if (NeoForgeMod.MILK_TYPE.isBound()) {
+            Fluid milk = NeoForgeMod.MILK.isBound() ? NeoForgeMod.MILK.value() : null;
+            Fluid flowingMilk = NeoForgeMod.FLOWING_MILK.isBound() ? NeoForgeMod.FLOWING_MILK.value() : null;
+            if (fluid == milk || fluid == flowingMilk || (fluid instanceof FlowingFluid flowing && flowing.getSource() == milk)) {
+                return NeoForgeMod.MILK_TYPE.value();
+            }
+        }
         Fluid source = fluid instanceof FlowingFluid flowing ? flowing.getSource() : fluid;
         return FOREIGN.computeIfAbsent(source, ForeignFluidType::new);
     }
