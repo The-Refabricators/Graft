@@ -40,7 +40,6 @@ Config API Port and the Energy API under `META-INF/jars/`.
 - `src/main/java/dev/xhyrom/graft` — compatibility API, extensions, events, capabilities and mixins
 - `src/main/resources` — Fabric metadata, mixins, access widener and assets
 - `src/test` — JUnit 5 tests for the event bus and transfer helpers
-- `docs/superpowers/specs` — design notes
 
 ## Provenance and licence
 
