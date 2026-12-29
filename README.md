@@ -20,7 +20,7 @@ git clone --recurse-submodules <mod-repo-url>
 ```
 
 Their Gradle builds include the submodule as `:graft` and bundle it as Jar-in-Jar. When included
-as a subproject, Graft's own `build.gradle` supplies its dependencies, version, access widener and
+as a subproject, Graft's own `build.gradle.kts` supplies its dependencies, version, access widener and
 tests; the parent must not configure `:graft` a second time.
 
 ## Using it from Maven (GitHub Packages)
