@@ -13,6 +13,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** Small Wavefront OBJ reader used by the {@code neoforge:obj} model loader. */
@@ -21,7 +22,7 @@ public final class ObjParser {
 
     private ObjParser() {}
 
-    public static ObjModel parse(ResourceLocation modelId, ResourceLocation modelPath, ResourceLocation fallbackTexture) {
+    public static ObjModel parse(ResourceLocation modelId, ResourceLocation modelPath, Map<String, ResourceLocation> modelTextures, ResourceLocation fallbackTexture) {
         List<Vector3f> positions = new ArrayList<>();
         List<float[]> uvs = new ArrayList<>();
         List<int[][]> rawFaces = new ArrayList<>();
@@ -42,7 +43,7 @@ public final class ObjParser {
                     default -> {}
                 }
             }
-            if (mtllib != null) texture = readMaterialTexture(modelPath, mtllib, texture);
+            if (mtllib != null) texture = readMaterialTexture(modelPath, mtllib, modelId.getNamespace(), modelTextures, texture);
         } catch (Exception e) {
             LOGGER.warn("Failed to parse OBJ model {} ({})", modelId, modelPath, e);
         }
@@ -83,17 +84,26 @@ public final class ObjParser {
         return result;
     }
 
-    private static ResourceLocation readMaterialTexture(ResourceLocation modelPath, String mtllib, ResourceLocation fallback) throws Exception {
+    private static ResourceLocation readMaterialTexture(ResourceLocation modelPath, String mtllib, String namespace,
+                                                        Map<String, ResourceLocation> modelTextures, ResourceLocation fallback) throws Exception {
         int slash = modelPath.getPath().lastIndexOf('/');
         String directory = slash >= 0 ? modelPath.getPath().substring(0, slash + 1) : "";
         ResourceLocation materialPath = ResourceLocation.fromNamespaceAndPath(modelPath.getNamespace(), directory + mtllib);
         for (String raw : readLines(materialPath)) {
             String line = raw.trim();
             if (!line.startsWith("map_Kd ")) continue;
-            String texture = line.substring("map_Kd ".length()).trim();
-            return texture.contains(":") ? ResourceLocation.parse(texture) : ResourceLocation.fromNamespaceAndPath(modelPath.getNamespace(), texture);
+            return resolveTexture(line.substring("map_Kd ".length()).trim(), namespace, modelTextures, fallback);
         }
         return fallback;
+    }
+
+    static ResourceLocation resolveTexture(String token, String namespace, Map<String, ResourceLocation> modelTextures, ResourceLocation fallback) {
+        if (token.startsWith("#")) {
+            ResourceLocation mapped = modelTextures.get(token.substring(1));
+            return mapped != null ? mapped : fallback;
+        }
+        ResourceLocation parsed = token.contains(":") ? ResourceLocation.tryParse(token) : ResourceLocation.tryBuild(namespace, token);
+        return parsed != null ? parsed : fallback;
     }
 
     private static float parseFloat(String[] parts, int index) {
