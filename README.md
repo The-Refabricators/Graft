@@ -23,6 +23,34 @@ Their Gradle builds include the submodule as `:graft` and bundle it as Jar-in-Ja
 as a subproject, Graft's own `build.gradle` supplies its dependencies, version, access widener and
 tests; the parent must not configure `:graft` a second time.
 
+## Using it from Maven (GitHub Packages)
+
+Graft is also published to GitHub Packages as `dev.xhyrom.graft:graft-fabric:1.21.1-1.0.0`.
+GitHub Packages requires authentication even for public packages, so provide a GitHub username and
+a token with `read:packages` through the `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables:
+
+```groovy
+repositories {
+    maven {
+        name = 'GitHubPackages'
+        url = uri('https://maven.pkg.github.com/The-Refabricators/Graft')
+        credentials {
+            username = System.getenv('GITHUB_ACTOR')
+            password = System.getenv('GITHUB_TOKEN')
+        }
+    }
+}
+
+dependencies {
+    modImplementation 'dev.xhyrom.graft:graft-fabric:1.21.1-1.0.0'
+    include 'dev.xhyrom.graft:graft-fabric:1.21.1-1.0.0'
+}
+```
+
+[`dev.xhyrom.graft:graft-fabric`](https://github.com/The-Refabricators/Graft/packages) is the remapped
+Fabric mod jar (with sources jar published alongside); Forge Config API Port and the Energy API stay
+embedded under `META-INF/jars/`.
+
 ## Building
 
 Requirements: Minecraft 1.21.1, Java 21 and Fabric Loom 1.17.19 (resolved by Gradle).
@@ -30,6 +58,7 @@ Requirements: Minecraft 1.21.1, Java 21 and Fabric Loom 1.17.19 (resolved by Gra
 ```bash
 ./gradlew build
 ./gradlew test
+./gradlew publish          # publish to GitHub Packages (needs GITHUB_ACTOR and GITHUB_TOKEN with write:packages)
 ```
 
 The remapped library jar is written to `build/libs/graft-fabric-1.21.1-1.0.0.jar`. It embeds Forge

@@ -1,7 +1,9 @@
 plugins {
     id 'fabric-loom'
+    id 'maven-publish'
 }
 
+group = 'dev.xhyrom.graft'
 version = "${minecraft_version}-${graft_version}"
 base { archivesName = 'graft-fabric' }
 
@@ -57,3 +59,32 @@ jar {
 }
 
 test { useJUnitPlatform() }
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId = 'graft-fabric'
+            // Publish the remapped mod jar; bundled libraries stay inside META-INF/jars, so the
+            // publication is self-contained and has no transitive POM dependencies.
+            artifact(tasks.named('remapJar'))
+            artifact(tasks.named('remapSourcesJar')) {
+                classifier = 'sources'
+            }
+            pom {
+                name = 'Graft'
+                description = 'Fabric compatibility shim for the NeoForge API used by the Refabricated ports.'
+                packaging = 'jar'
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = 'GitHubPackages'
+            url = uri('https://maven.pkg.github.com/The-Refabricators/Graft')
+            credentials {
+                username = System.getenv('GITHUB_ACTOR') ?: findProperty('gpr.user')
+                password = System.getenv('GITHUB_TOKEN') ?: findProperty('gpr.token')
+            }
+        }
+    }
+}
