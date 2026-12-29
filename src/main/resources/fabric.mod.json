@@ -5,7 +5,7 @@
   "name": "Graft",
   "description": "Fabric compatibility shim for the NeoForge API that Industrial Foregoing and Titanium need, started from NeoPort.",
   "authors": [
-    "xhyrom",
+    "The Refabricators (xhyrom)",
     "Acula Corporation (original NeoPort)"
   ],
   "license": "LGPL-2.1-only",
