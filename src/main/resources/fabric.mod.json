@@ -10,6 +10,7 @@
   ],
   "license": "LGPL-2.1-only",
   "environment": "*",
+  "icon": "assets/graft/icon.png",
   "accessWidener": "graft.accesswidener",
   "entrypoints": {
     "main": [
