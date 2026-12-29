@@ -1,0 +1,33 @@
+name: Build
+
+on:
+  - push
+  - pull_request
+
+jobs:
+  gradle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build and test
+        run: ./gradlew build --console=plain
+
+      - name: Verify built jar
+        run: |
+          jar=$(find build/libs -maxdepth 1 -name 'graft-fabric-*.jar' ! -name '*-sources.jar' | head -n 1)
+          if [ -z "$jar" ]; then
+            echo "No built Graft jar found"
+            exit 1
+          fi
+          echo "$jar"
