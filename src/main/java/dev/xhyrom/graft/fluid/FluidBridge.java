@@ -102,7 +102,7 @@ public final class FluidBridge {
         }
     }
 
-    /** One tank of a handler; the pending change is not reflected in the reported amount of a multi tank handler. */
+    /** One tank of a handler, with the part of a pending change that is projected onto this tank. */
     private record TankView(Storage<FluidVariant> storage, FluidStack fluid, int capacity, int pending) implements StorageView<FluidVariant> {
         @Override
         public long extract(FluidVariant resource, long maxAmount, TransactionContext transaction) {
@@ -121,7 +121,9 @@ public final class FluidBridge {
 
         @Override
         public long getAmount() {
-            return this.fluid.isEmpty() ? 0 : Math.max(0, this.fluid.getAmount() + this.pending) * DROPLETS_PER_MB;
+            if (this.fluid.isEmpty()) return 0;
+            long amount = Math.min(this.capacity, Math.max(0, this.fluid.getAmount() + this.pending));
+            return amount * DROPLETS_PER_MB;
         }
 
         @Override
@@ -132,24 +134,29 @@ public final class FluidBridge {
 
     private static Iterator<StorageView<FluidVariant>> views(Storage<FluidVariant> storage, IFluidHandler handler, FluidVariant pendingVariant, int pending) {
         int tankCount = handler.getTanks();
-        int targetTank = -1;
-        if (pending != 0) {
-            for (int tank = 0; tank < tankCount; tank++) {
-                if (toVariant(handler.getFluidInTank(tank)).equals(pendingVariant)) {
-                    targetTank = tank;
-                    break;
-                }
+        int[] deltas = new int[tankCount];
+        if (pending > 0) {
+            int remaining = pending;
+            FluidStack toFill = toStack(pendingVariant, pending);
+            for (int tank = 0; tank < tankCount && remaining > 0; tank++) {
+                if (!handler.isFluidValid(tank, toFill)) continue;
+                FluidStack current = handler.getFluidInTank(tank);
+                if (!current.isEmpty() && !toVariant(current).equals(pendingVariant)) continue;
+                int room = Math.max(0, handler.getTankCapacity(tank) - current.getAmount());
+                int added = Math.min(room, remaining);
+                deltas[tank] = added;
+                remaining -= added;
             }
-            if (targetTank < 0 && pending > 0) {
-                for (int tank = 0; tank < tankCount; tank++) {
-                    if (handler.getFluidInTank(tank).isEmpty()) {
-                        targetTank = tank;
-                        break;
-                    }
-                }
+        } else if (pending < 0) {
+            int remaining = -pending;
+            for (int tank = 0; tank < tankCount && remaining > 0; tank++) {
+                FluidStack current = handler.getFluidInTank(tank);
+                if (current.isEmpty() || !toVariant(current).equals(pendingVariant)) continue;
+                int removed = Math.min(current.getAmount(), remaining);
+                deltas[tank] = -removed;
+                remaining -= removed;
             }
         }
-        int projectedTank = targetTank;
         return new Iterator<>() {
             private int index;
 
@@ -163,11 +170,11 @@ public final class FluidBridge {
                 if (this.index >= tankCount) throw new NoSuchElementException();
                 int tank = this.index++;
                 FluidStack fluid = handler.getFluidInTank(tank);
-                if (tank == projectedTank) {
-                    if (fluid.isEmpty()) return new TankView(storage, toStack(pendingVariant, pending), handler.getTankCapacity(tank), 0);
-                    return new TankView(storage, fluid, handler.getTankCapacity(tank), pending);
+                int delta = deltas[tank];
+                if (delta > 0 && fluid.isEmpty()) {
+                    return new TankView(storage, toStack(pendingVariant, delta), handler.getTankCapacity(tank), 0);
                 }
-                return new TankView(storage, fluid, handler.getTankCapacity(tank), 0);
+                return new TankView(storage, fluid, handler.getTankCapacity(tank), delta);
             }
         };
     }

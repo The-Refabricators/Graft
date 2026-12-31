@@ -8,8 +8,9 @@
 [Create Crafts & Additions Refabricated](https://github.com/The-Refabricators/Create-Crafts-Additions).
 
 It provides NeoForge-style extensions, capabilities, events, fluid/item/energy handlers, model
-loading, networking and registries on top of Fabric Loader, Fabric API, Forge Config API Port and
-Team Reborn Energy.
+loading, payload context helpers and registries on top of Fabric Loader, Fabric API, Forge Config API
+Port and Team Reborn Energy. Known Fabric gaps and simplifications are listed in
+[DIFFERENCES.md](DIFFERENCES.md).
 
 ## Using it from a mod
 
@@ -25,7 +26,7 @@ tests; the parent must not configure `:graft` a second time.
 
 ## Using it from Maven (GitHub Packages)
 
-Graft is also published to GitHub Packages as `dev.xhyrom.graft:graft-fabric:1.21.1-1.0.0`.
+Graft is also published to GitHub Packages as `dev.xhyrom.graft:graft-fabric:1.21.1-1.0.1`.
 GitHub Packages requires authentication even for public packages, so provide a GitHub username and
 a token with `read:packages` through the `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables:
 
@@ -42,8 +43,8 @@ repositories {
 }
 
 dependencies {
-    modImplementation 'dev.xhyrom.graft:graft-fabric:1.21.1-1.0.0'
-    include 'dev.xhyrom.graft:graft-fabric:1.21.1-1.0.0'
+    modImplementation 'dev.xhyrom.graft:graft-fabric:1.21.1-1.0.1'
+    include 'dev.xhyrom.graft:graft-fabric:1.21.1-1.0.1'
 }
 ```
 
@@ -61,7 +62,7 @@ Requirements: Minecraft 1.21.1, Java 21 and Fabric Loom 1.17.19 (resolved by Gra
 ./gradlew publish          # publish to GitHub Packages (needs GITHUB_ACTOR and GITHUB_TOKEN with write:packages)
 ```
 
-The remapped library jar is written to `build/libs/graft-fabric-1.21.1-1.0.0.jar`. It embeds Forge
+The remapped library jar is written to `build/libs/graft-fabric-1.21.1-1.0.1.jar`. It embeds Forge
 Config API Port and the Energy API under `META-INF/jars/`.
 
 ## Layout

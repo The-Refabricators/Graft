@@ -6,11 +6,12 @@
 package dev.xhyrom.graft.item.wrapper;
 
 import com.google.common.base.Preconditions;
+import dev.xhyrom.graft.capability.transfer.SlotMapped;
 import dev.xhyrom.graft.item.IItemHandlerModifiable;
 import net.minecraft.world.item.ItemStack;
 
 /** Exposes a range of slots of another handler, shifting the slot indices. */
-public class RangedWrapper implements IItemHandlerModifiable {
+public class RangedWrapper implements IItemHandlerModifiable, SlotMapped {
     private final IItemHandlerModifiable compose;
     private final int minSlot;
     private final int maxSlot;
@@ -20,6 +21,18 @@ public class RangedWrapper implements IItemHandlerModifiable {
         this.compose = compose;
         this.minSlot = minSlot;
         this.maxSlot = maxSlotExclusive;
+    }
+
+    @Override
+    public Object slotOwner(int slot) {
+        int ownerSlot = slot + this.minSlot;
+        return this.compose instanceof SlotMapped mapped ? mapped.slotOwner(ownerSlot) : this.compose;
+    }
+
+    @Override
+    public int ownerSlot(int slot) {
+        int ownerSlot = slot + this.minSlot;
+        return this.compose instanceof SlotMapped mapped ? mapped.ownerSlot(ownerSlot) : ownerSlot;
     }
 
     private boolean inRange(int localSlot) {

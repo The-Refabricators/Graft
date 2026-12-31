@@ -1,5 +1,6 @@
 package dev.xhyrom.graft.extension;
 
+import dev.xhyrom.graft.event.CommonHooks;
 import dev.xhyrom.graft.item.ItemAbility;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,7 +20,7 @@ public interface IItemExtension {
     /** The name of the mod that made the stack, for mods that show it in tooltips. */
     @Nullable
     default String getCreatorModId(ItemStack itemStack) {
-        return null;
+        return CommonHooks.getDefaultCreatorModId(itemStack);
     }
 
     /** Called when the entity swings the stack. Returning true skips the vanilla swing. */

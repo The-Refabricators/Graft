@@ -1,5 +1,6 @@
 package dev.xhyrom.graft.mixin;
 
+import dev.xhyrom.graft.event.CommonHooks;
 import dev.xhyrom.graft.extension.IItemExtension;
 import dev.xhyrom.graft.item.ItemAbility;
 import net.minecraft.core.Holder;
@@ -21,7 +22,7 @@ public abstract class ItemMixin implements IItemExtension {
     // Concrete methods on Item keep these extension methods from conflicting with other mods' default methods.
     @Override
     public @Nullable String getCreatorModId(ItemStack itemStack) {
-        return null;
+        return CommonHooks.getDefaultCreatorModId(itemStack);
     }
 
     @Override

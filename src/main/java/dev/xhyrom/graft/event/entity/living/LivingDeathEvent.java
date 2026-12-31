@@ -1,10 +1,10 @@
 package dev.xhyrom.graft.event.entity.living;
 
-import dev.xhyrom.graft.event.Event;
+import dev.xhyrom.graft.event.CancellableEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 
-public class LivingDeathEvent extends Event {
+public class LivingDeathEvent extends CancellableEvent {
     private final LivingEntity entity;
     private final DamageSource source;
 

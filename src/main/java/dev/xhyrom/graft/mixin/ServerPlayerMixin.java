@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerMixin {
     /** The method doesn't call the one in LivingEntity. */
-    @Inject(method = "die", at = @At("HEAD"))
+    @Inject(method = "die", at = @At("HEAD"), cancellable = true)
     private void graft$onDeath(DamageSource source, CallbackInfo ci) {
-        NeoForge.EVENT_BUS.post(new LivingDeathEvent((ServerPlayer) (Object) this, source));
+        if (NeoForge.EVENT_BUS.post(new LivingDeathEvent((ServerPlayer) (Object) this, source)).isCanceled()) ci.cancel();
     }
 }

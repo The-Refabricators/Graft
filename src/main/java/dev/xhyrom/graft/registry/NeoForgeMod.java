@@ -137,7 +137,7 @@ public final class NeoForgeMod {
     }
 
     private static DeferredHolder<FluidType, FluidType> fluidType(String name) {
-        return DeferredHolder.create(NeoForgeRegistries.Keys.FLUID_TYPES, ResourceLocation.withDefaultNamespace(name));
+        return DeferredHolder.create(NeoForgeRegistries.Keys.FLUID_TYPES, ResourceLocation.fromNamespaceAndPath("neoforge", name));
     }
 
     private static <T extends FluidIngredient> void register(DeferredHolder<FluidIngredientType<?>, FluidIngredientType<T>> holder, MapCodec<T> codec) {

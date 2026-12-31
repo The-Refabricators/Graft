@@ -25,9 +25,19 @@ jobs:
 
       - name: Verify built jar
         run: |
+          set -euo pipefail
           jar=$(find build/libs -maxdepth 1 -name 'graft-fabric-*.jar' ! -name '*-sources.jar' | head -n 1)
           if [ -z "$jar" ]; then
             echo "No built Graft jar found"
             exit 1
           fi
           echo "$jar"
+          unzip -t "$jar" >/dev/null
+          unzip -l "$jar" | grep -q 'META-INF/jars/energy-.*\.jar'
+          unzip -l "$jar" | grep -q 'META-INF/jars/forge-config-api-port-.*\.jar'
+          for entry in fabric.mod.json graft.mixins.json graft.accesswidener LICENSE NOTICE; do
+            unzip -l "$jar" | grep -q " $entry$"
+          done
+
+      - name: Server smoke
+        run: ./scripts/run_server_smoke.sh

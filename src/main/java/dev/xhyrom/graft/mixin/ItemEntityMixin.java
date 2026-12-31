@@ -1,6 +1,8 @@
 package dev.xhyrom.graft.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import dev.xhyrom.graft.event.NeoForge;
@@ -14,6 +16,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.UUID;
+
 @Mixin(ItemEntity.class)
 public abstract class ItemEntityMixin {
     @Inject(method = "playerTouch", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/item/ItemEntity;pickupDelay:I", opcode = Opcodes.GETFIELD), cancellable = true)
@@ -26,5 +30,10 @@ public abstract class ItemEntityMixin {
     @ModifyExpressionValue(method = "playerTouch", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/item/ItemEntity;pickupDelay:I", opcode = Opcodes.GETFIELD))
     private int graft$ignoreDelay(int delay, @Share("forced") LocalBooleanRef forced) {
         return forced.get() ? 0 : delay;
+    }
+
+    @WrapOperation(method = "playerTouch", at = @At(value = "INVOKE", target = "Ljava/util/UUID;equals(Ljava/lang/Object;)Z"))
+    private boolean graft$ignoreTarget(UUID target, Object other, Operation<Boolean> original, @Share("forced") LocalBooleanRef forced) {
+        return forced.get() || original.call(target, other);
     }
 }

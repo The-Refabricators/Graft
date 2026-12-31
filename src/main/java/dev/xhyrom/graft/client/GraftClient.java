@@ -8,7 +8,6 @@ import dev.xhyrom.graft.client.event.RenderHighlightEvent;
 import dev.xhyrom.graft.client.extension.ClientExtensionsManager;
 import dev.xhyrom.graft.client.extension.IClientFluidTypeExtensions;
 import dev.xhyrom.graft.client.extension.RegisterClientExtensionsEvent;
-import dev.xhyrom.graft.core.ServerLifecycleHooks;
 import dev.xhyrom.graft.core.loader.FabricModLoading;
 import dev.xhyrom.graft.event.NeoForge;
 import dev.xhyrom.graft.event.entity.player.ItemTooltipEvent;
@@ -36,7 +35,6 @@ public class GraftClient implements ClientModInitializer {
     public void onInitializeClient() {
         GraftModels.register();
         LogicalSidedProvider.setClient(Minecraft::getInstance);
-        LogicalSidedProvider.setServer(ServerLifecycleHooks::getCurrentServer);
         FabricModLoading.commonSetup();
 
         FabricModLoading.postToMods(new FMLClientSetupEvent());

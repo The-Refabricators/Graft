@@ -1,8 +1,11 @@
 package dev.xhyrom.graft.client.model;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.world.item.ItemDisplayContext;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +26,11 @@ public final class ObjParser {
     private ObjParser() {}
 
     public static ObjModel parse(ResourceLocation modelId, ResourceLocation modelPath, Map<String, ResourceLocation> modelTextures, ResourceLocation fallbackTexture) {
+        return parse(modelId, modelPath, modelTextures, fallbackTexture, false, null, Map.of());
+    }
+
+    public static ObjModel parse(ResourceLocation modelId, ResourceLocation modelPath, Map<String, ResourceLocation> modelTextures, ResourceLocation fallbackTexture,
+                                 boolean flipV, @Nullable ResourceLocation parentId, Map<ItemDisplayContext, ItemTransform> transforms) {
         List<Vector3f> positions = new ArrayList<>();
         List<float[]> uvs = new ArrayList<>();
         List<int[][]> rawFaces = new ArrayList<>();
@@ -55,15 +63,17 @@ public final class ObjParser {
                 if (triangle != null) outFaces.add(triangle);
             }
         }
-        return new ObjModel(texture, outFaces);
+        return new ObjModel(texture, outFaces, flipV, parentId, transforms);
     }
+
+    private static final int NO_UV = Integer.MIN_VALUE;
 
     private static int[][] parseFace(String[] parts) {
         int[][] face = new int[parts.length - 1][];
         for (int i = 1; i < parts.length; i++) {
             String[] indices = parts[i].split("/");
-            int vertex = Integer.parseInt(indices[0]) - 1;
-            int uv = indices.length > 1 && !indices[1].isEmpty() ? Integer.parseInt(indices[1]) - 1 : -1;
+            int vertex = Integer.parseInt(indices[0]);
+            int uv = indices.length > 1 && !indices[1].isEmpty() ? Integer.parseInt(indices[1]) : NO_UV;
             face[i - 1] = new int[]{vertex, uv};
         }
         return face;
@@ -73,8 +83,8 @@ public final class ObjParser {
         int[][] triangle = {first, second, third};
         float[][] result = new float[3][];
         for (int i = 0; i < 3; i++) {
-            int vertexIndex = triangle[i][0];
-            int uvIndex = triangle[i][1];
+            int vertexIndex = resolveIndex(triangle[i][0], positions.size());
+            int uvIndex = triangle[i][1] == NO_UV ? -1 : resolveIndex(triangle[i][1], uvs.size());
             if (vertexIndex < 0 || vertexIndex >= positions.size()) return null;
             Vector3f position = positions.get(vertexIndex);
             float u = uvIndex >= 0 && uvIndex < uvs.size() ? uvs.get(uvIndex)[0] : 0F;
@@ -82,6 +92,12 @@ public final class ObjParser {
             result[i] = new float[]{position.x() * 16F, position.y() * 16F, position.z() * 16F, u, v};
         }
         return result;
+    }
+
+    private static int resolveIndex(int index, int size) {
+        if (index > 0) return index - 1;
+        if (index < 0) return size + index;
+        return -1;
     }
 
     private static ResourceLocation readMaterialTexture(ResourceLocation modelPath, String mtllib, String namespace,

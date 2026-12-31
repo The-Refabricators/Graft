@@ -5,16 +5,27 @@
 
 package dev.xhyrom.graft.item.wrapper;
 
+import dev.xhyrom.graft.capability.transfer.SlotMapped;
 import dev.xhyrom.graft.item.IItemHandlerModifiable;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
 /** Exposes a vanilla {@link Container} as an item handler. */
-public class InvWrapper implements IItemHandlerModifiable {
+public class InvWrapper implements IItemHandlerModifiable, SlotMapped {
     private final Container inv;
 
     public InvWrapper(Container inv) {
         this.inv = inv;
+    }
+
+    @Override
+    public Object slotOwner(int slot) {
+        return this.inv;
+    }
+
+    @Override
+    public int ownerSlot(int slot) {
+        return slot;
     }
 
     @Override

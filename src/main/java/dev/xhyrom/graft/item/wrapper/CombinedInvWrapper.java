@@ -5,11 +5,12 @@
 
 package dev.xhyrom.graft.item.wrapper;
 
+import dev.xhyrom.graft.capability.transfer.SlotMapped;
 import dev.xhyrom.graft.item.IItemHandlerModifiable;
 import net.minecraft.world.item.ItemStack;
 
 /** Combines several modifiable handlers into one handler. */
-public class CombinedInvWrapper implements IItemHandlerModifiable {
+public class CombinedInvWrapper implements IItemHandlerModifiable, SlotMapped {
     protected final IItemHandlerModifiable[] itemHandler;
     protected final int[] baseIndex;
     protected final int slotCount;
@@ -23,6 +24,22 @@ public class CombinedInvWrapper implements IItemHandlerModifiable {
             this.baseIndex[i] = index;
         }
         this.slotCount = index;
+    }
+
+    @Override
+    public Object slotOwner(int slot) {
+        int index = this.getIndexForSlot(slot);
+        IItemHandlerModifiable handler = this.getHandlerFromIndex(index);
+        int localSlot = this.getSlotFromIndex(slot, index);
+        return handler instanceof SlotMapped mapped ? mapped.slotOwner(localSlot) : handler;
+    }
+
+    @Override
+    public int ownerSlot(int slot) {
+        int index = this.getIndexForSlot(slot);
+        IItemHandlerModifiable handler = this.getHandlerFromIndex(index);
+        int localSlot = this.getSlotFromIndex(slot, index);
+        return handler instanceof SlotMapped mapped ? mapped.ownerSlot(localSlot) : localSlot;
     }
 
     protected int getIndexForSlot(int slot) {

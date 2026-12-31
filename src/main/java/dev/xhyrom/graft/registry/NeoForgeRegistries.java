@@ -22,7 +22,7 @@ public final class NeoForgeRegistries {
         private Keys() {}
 
         private static <T> ResourceKey<Registry<T>> key(String name) {
-            return ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("graft", name));
+            return ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("neoforge", name));
         }
     }
 }

@@ -10,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -56,7 +57,7 @@ public abstract class EntityMixin implements IEntityExtension {
         if (tag.contains(graft$DATA_KEY, Tag.TAG_COMPOUND)) this.graft$persistentData = tag.getCompound(graft$DATA_KEY);
     }
 
-    @Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;Z)Z", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/Entity;vehicle:Lnet/minecraft/world/entity/Entity;", ordinal = 0), cancellable = true)
+    @Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;Z)Z", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/Entity;vehicle:Lnet/minecraft/world/entity/Entity;", opcode = Opcodes.PUTFIELD), cancellable = true)
     private void graft$onMount(Entity vehicle, boolean force, CallbackInfoReturnable<Boolean> cir) {
         if (NeoForge.EVENT_BUS.post(new EntityMountEvent(this.graft$self(), vehicle)).isCanceled()) cir.setReturnValue(false);
     }

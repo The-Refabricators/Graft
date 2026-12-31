@@ -113,6 +113,10 @@ public abstract class ItemStackMixin implements IItemStackExtension {
     /** Vanilla compares the holder object, which never matches a deferred holder. */
     @ModifyReturnValue(method = "is(Lnet/minecraft/core/Holder;)Z", at = @At("RETURN"))
     private boolean graft$isHeldItem(boolean original, Holder<Item> holder) {
-        return original || this.graft$self().getItem() == holder.value();
+        if (original) return true;
+        Item item = this.graft$self().getItem();
+        return holder.unwrapKey()
+                .map(key -> item.builtInRegistryHolder().is(key))
+                .orElseGet(() -> item == holder.value());
     }
 }
